@@ -1,0 +1,54 @@
+# DictionaryPen-Notes
+
+汇总在词典笔上开发的经验。
+
+## 目录约定
+
+按 **`<GitHub 用户名>/<机型或项目>`** 分目录：
+
+```
+<用户名>/
+  README.md            # 可选，目录索引
+  <机型或项目>/
+    主文档.md           # 结论 + 证据 + 命令
+    速查卡.md           # 可选，一页版
+    附录.csv            # 可选，机器可读清单
+```
+
+已有内容：
+
+| 目录 | 机型 / 主题 |
+|---|---|
+| [`ptrfufu/a6p`](ptrfufu/a6p) | 有道 A6P（RV1106G，ARMv7 + uClibc）机型差异与维护指南 |
+| [`chezixiang/`](chezixiang) | 有道 Y02（RK3562，aarch64 + glibc 2.36）：设备能力探测方法、内核模块 inline hook、Falcon 小程序实战 |
+
+## 写笔记的口径
+
+1. **只写有证据的结论**。关键结论后面跟一条可复核的命令或文件路径；纯推测明确标「推断」。
+2. **区分验证级别**。真机验证 / 仅离线跑通 / 未验证，三者不要混着写。
+3. **写坑要写现象**。读者是按现象检索的（「点了没反应」「装不上」「白屏」），标题带上现象命中率高得多。
+4. **不要贴私有信息**。网关地址、账号、设备序列号、令牌一律不进仓库，示例用占位符。
+5. **换机型/固件要重新核对指纹**。不同机型的 libc、ABI、屏幕方向都可能不同，跨机型照抄命令会得到完全不同的结果。
+
+## 怎么提交
+
+fork 后开分支提 PR：
+
+```bash
+git clone https://github.com/<你>/DictionaryPen-Notes.git
+cd DictionaryPen-Notes
+mkdir -p <你的用户名>/<机型或项目>     # 写文档，并在上表补一行
+git checkout -b add-<机型>-notes
+git commit -m "docs(<机型>): <一句话说明>"
+git push origin add-<机型>-notes
+gh pr create --title "docs(<机型>): ..." --body "..."
+```
+
+PR 里请说明：机型、固件版本、哪些结论真机验证过、哪些还没。
+
+## 机型对照
+
+| 机型 | SoC | 架构 / libc | 屏幕 | 关键差异 |
+|---|---|---|---|---|
+| A6P | RV1106G | ARMv7 / **uClibc** | 172×560（逻辑 560×170） | 无蓝牙、无硬解；原生库须放包内 `libs/` 根；不能复用 Debian/Ubuntu 预编译包 |
+| Y02 | RK3562 | aarch64 / **glibc 2.36** | 936×280（direction 270） | 有 AES/SHA 硬件指令；`CONFIG_MODVERSIONS` 未开（自编模块门槛低）；`/userdata` 仅 256 MB |
