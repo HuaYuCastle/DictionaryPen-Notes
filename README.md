@@ -21,6 +21,7 @@
 |---|---|
 | [`ptrfufu/a6p`](ptrfufu/a6p) | 有道 A6P（RV1106G，ARMv7 + uClibc）机型差异与维护指南 |
 | [`chezixiang/`](chezixiang) | 有道 Y02（RK3562，aarch64 + glibc 2.36）：设备能力探测方法、内核模块 inline hook、Falcon 小程序实战 |
+| [`wanfeng74/全平台`](wanfeng74/全平台) | 跨机型（Y18/CV1813、Y02-1/RK3562、CoCo-1826、x6pro）全链路开发经验总结：机型代际差异、构建打包、UI/CSS 边界、屏幕适配、渲染性能、原生扩展与多平台发布、排障总表 |
 
 ## 写笔记的口径
 
@@ -52,3 +53,4 @@ PR 里请说明：机型、固件版本、哪些结论真机验证过、哪些�
 |---|---|---|---|---|
 | A6P | RV1106G | ARMv7 / **uClibc** | 172×560（逻辑 560×170） | 无蓝牙、无硬解；原生库须放包内 `libs/` 根；不能复用 Debian/Ubuntu 预编译包 |
 | Y02 | RK3562 | aarch64 / **glibc 2.36** | 936×280（direction 270） | 有 AES/SHA 硬件指令；`CONFIG_MODVERSIONS` 未开（自编模块门槛低）；`/userdata` 仅 256 MB |
+| Y18 | CV1813（CV18xx） | ARMv7 / **glibc 2.33**（GLIBCXX ≤ 3.4.28） | 280×936 面板 → 逻辑 936×280 | **纯 fbdev，无 DRM**（`capture`/`captureFB` 可用）；264 MB + swap 511 MB；adb shell 需 push `/tmp/.ck_*` 解锁且**重启失效**；A/B 切槽会静默清空应用目录 |
