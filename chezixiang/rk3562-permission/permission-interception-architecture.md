@@ -206,18 +206,35 @@ if (!strncmp(buf, "appid=", 6)) {
 
 ### 3.3 socket 代理怎么做的
 
-不改 `miniapp` 二进制，用 `rename` 偷梁换柱：
+> ⚠️ **本节描述的方案已被证伪，不要照做。**
+> 2026-11-30 反汇编 `libfalcon.so` 后确认，框架会**无条件删除并抢回**这条路径，
+> 「rename 偷梁换柱」不可能稳定成立，强行接管还会导致整机 UI 失效。
+> 完整证据与恢复步骤见
+> [`../rk3562-app/miniapp-socket-hijack-incident.md`](../rk3562-app/miniapp-socket-hijack-incident.md)。
+
+原来的设想是：不改 `miniapp` 二进制，用 `rename` 偷梁换柱：
 
 ```
 1. 启动时把 /var/run/miniapp-dbg.socket → 改名为 .real
 2. 在原路径建自己的 listening socket
 3. 收到连接 → 读请求 → 判断是否需要拦截
-   - 需要拦截：走鉴权/决策流程，直接返回伪造响应
-   - 不需要：connect 到 .real，双向 relay
-4. 退出时把 .real 改回原名（安全恢复）
+4. 退出时把 .real 改回原名
 ```
 
-**这一步踩过大坑**（见 §5.1）：socket 文件只在 miniapp 启动时创建一次，**删掉就得重启设备才能恢复**。
+**为什么行不通**：`SimpleHttpServer::startServer` 的流程是
+
+```
+stat(路径) → 存在 → remove(路径) → bind(路径) → listen
+```
+
+`remove` 是无条件的，路径硬编码在 `libfalcon.so`（`0x910928`）、无配置项，
+`bind` 失败也不重试。所以：
+
+- 我们占住路径 → miniapp 启动时删掉它并重新 bind → 代理静默失效
+- 我们"自愈"再去接管 → 搬走的是 **miniapp 正在用的活 socket** → UI 全挂
+
+**结论：这条路径归框架所有，不能用来做拦截。**
+要拿 appid 应从内核侧观察，而不是劫持 UI 通道。
 
 ### 3.4 为什么不用 `/proc/<pid>/cmdline` 之类
 
@@ -402,35 +419,53 @@ long hook_connect(const struct pt_regs *regs)
 
 ## 5. 踩过的坑（架构层面）
 
-### 5.1 绝对不能删 socket、不能 kill miniapp
+### 5.1 不要动 `/var/run/miniapp-dbg.socket`（补充修正）
 
-**这是最危险的操作，没有之一。**
+**这条路径属于框架，不属于我们。**
 
-`/var/run/miniapp-dbg.socket` 只在 **miniapp 启动时创建一次**。删掉之后：
+> **修正**：本节早先写"删掉之后唯一的恢复方式是重启设备"，这是**错的**。
+> 实测重启 miniapp 进程（`kill -9 $(pidof miniapp)`）约 10 秒就会重建 socket，
+> 不需要重启整机。详见
+> [`../rk3562-app/miniapp-socket-hijack-incident.md`](../rk3562-app/miniapp-socket-hijack-incident.md) §6。
+
+删掉这条 socket 的后果确实是 UI 全挂：
 
 - `miniapp_cli` 所有命令失效（connect 拒绝）
-- 小程序无法启动
-- **唯一的恢复方式是重启设备**
+- 桌面、设置、下拉菜单全部打不开（它们都是 miniapp 内的 JS 页面，走这条 socket）
+- miniapp 进程本身还在，日志也正常 —— **所以很容易误判成"没坏"**
 
-我踩过这个坑：调试时 `killall pm-guard` + 删 socket 想"清理干净"，结果设备上的小程序体系完全瘫痪，只能重启。
+**但正确的做法不是"退出时恢复"，而是"从一开始就不要碰"。**
 
-**正确做法**：
+早先这里给过一段 `atexit` 里 `unlink(SOCK_PATH)` + `rename(.real → SOCK_PATH)` 的代码，
+那段代码本身就是事故根源之一：
 
 ```c
-/* pm-guard 退出时一定要恢复 socket */
+/* 不要再这么写 */
 static void restore_socket(void)
 {
-    unlink(SOCK_PATH);              /* 删掉自己的代理 */
-    rename(SOCK_REAL, SOCK_PATH);   /* 把真的改回来 */
+    unlink(SOCK_PATH);              /* 此刻它可能是 miniapp 的活 socket！ */
+    rename(SOCK_REAL, SOCK_PATH);   /* 把可能已失效的旧文件换上去 */
 }
-/* 注册 atexit / signal handler 调用它 */
 ```
 
-### 5.2 stale socket 检测
+问题在于：`unlink` 的对象未必是"我们自己的代理"。
+如果中途 miniapp 重启过（框架 `remove` 后重新 `bind`），路径上就是它的活 socket，
+这一 `unlink` 直接把它从文件系统上摘掉。
 
-开机时 `pm-guard` 可能比 `miniapp` 先启动。此时 `.real` 可能是**上次遗留的**（进程已死，socket 文件还在）。
+**正确做法是压根不创建、不改名、不删除这条路径**。要观察就只读：
 
-直接 `rename` 会得到一个连不上的 socket。必须检测：
+```bash
+stat -c '%i %o' /var/run/miniapp-dbg.socket
+grep miniapp-dbg /proc/net/unix
+```
+
+### 5.2 stale socket 检测（仅在"你已经在用代理"的前提下的补救）
+
+> 前提已不成立：不应该有 `.real`，因为不应该有代理（见 §3.3、§5.1）。
+> 保留本节只因为**排障时可能遇到历史残留**，判断方法本身是通用的。
+
+如果机器上还留着历史的 `.real` 文件（之前跑过代理版本），它可能是**上次遗留的**
+（进程已死，socket 文件还在）。直接拿它当目标会得到一个连不上的 socket。判断方法：
 
 ```c
 if (access(SOCK_REAL, F_OK) == 0) {

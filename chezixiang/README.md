@@ -13,6 +13,7 @@
 | [`rk3562-permission/permission-interception-architecture.md`](rk3562-permission/permission-interception-architecture.md) | 权限 | 在「全 root + 单进程」设备上做强制管控：三层架构、app 身份追踪、文件/执行/网络三个面的拦截设计、已知限制清单 |
 | [`rk3562-permission/permission-model-delegation.md`](rk3562-permission/permission-model-delegation.md) | 权限 | 云控 + 用户配置的委托模型：三级权限（locked/delegated/user_choice）、合并算法、签名链、防回滚、开机同步 |
 | [`rk3562-app/falcon-app-development.md`](rk3562-app/falcon-app-development.md) | 应用 | Falcon 小程序实战：KV 静默软重启、`fs.readFile` 的 `\0` 截断、构建白屏、`scroller` 模板限制、真机抓帧调试、AI 协作纪律 |
+| [`rk3562-app/miniapp-socket-hijack-incident.md`](rk3562-app/miniapp-socket-hijack-incident.md) | 应用 | **事故复盘**：`/var/run/miniapp-dbg.socket` 被抢占 → 桌面/设置/下拉菜单全部打不开。含反汇编取证（框架 `stat → remove → bind`，路径硬编码）、恢复步骤、为什么"占住这条路径"从根上不可行 |
 | [`rk3562-app/quick-reference.md`](rk3562-app/quick-reference.md) | 速查 | 上一份的一页版：命令 + 症状对照表 |
 
 ## 四个层的分工
