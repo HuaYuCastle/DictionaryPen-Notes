@@ -21,7 +21,7 @@
 |---|---|
 | [`ptrfufu/a6p`](ptrfufu/a6p) | 有道 A6P（RV1106G，ARMv7 + uClibc）机型差异与维护指南 |
 | [`chezixiang/`](chezixiang) | 有道 Y02（RK3562，aarch64 + glibc 2.36）：设备能力探测方法、内核模块 inline hook、Falcon 小程序实战 |
-| [`chezixiang/x3s`](chezixiang/x3s/) | 有道 X3s 国行标准版（RK3566，aarch64 + glibc 2.29）：SKU、原生 ABI、QuickJS 和 Falcon 实测 |
+| [`chezixiang/x3s`](chezixiang/x3s/) | 有道 X3s 国行标准版（RK3566，aarch64 + glibc 2.29）：SKU、硬件与运行时探测、SDK、内核 ABI/崩溃复盘、PM 实测和生产覆盖边界 |
 | [`wanfeng74/全平台`](wanfeng74/全平台) | 跨机型（Y18/CV1813、Y02-1/RK3562、CoCo-1826、x6pro）全链路开发经验总结：机型代际差异、构建打包、UI/CSS 边界、屏幕适配、渲染性能、原生扩展与多平台发布、排障总表 |
 
 ## 写笔记的口径
