@@ -1,7 +1,7 @@
 # chezixiang — 有道词典笔 Y02（RK3562）笔记
 
 设备：**Y02**（`rockchip,rk3562-y02-v10`）/ Cortex-A53 aarch64 / glibc 2.36（Buildroot）/ 内核 5.10.160 / Falcon 4.9.9 / 936×280。
-所有结论均在该机型真机上验证，换机型或固件请重新核对指纹。
+设备相关结论注明真机、离线或上游文档依据。换机型或固件请重新核对指纹。
 
 ## 文档
 
@@ -14,6 +14,7 @@
 | [`rk3562-permission/permission-model-delegation.md`](rk3562-permission/permission-model-delegation.md) | 权限 | 云控 + 用户配置的委托模型：三级权限（locked/delegated/user_choice）、合并算法、签名链、防回滚、开机同步 |
 | [`rk3562-app/falcon-app-development.md`](rk3562-app/falcon-app-development.md) | 应用 | Falcon 小程序实战：KV 静默软重启、`fs.readFile` 的 `\0` 截断、构建白屏、`scroller` 模板限制、真机抓帧调试、AI 协作纪律 |
 | [`rk3562-app/miniapp-socket-hijack-incident.md`](rk3562-app/miniapp-socket-hijack-incident.md) | 应用 | **事故复盘**：`/var/run/miniapp-dbg.socket` 被抢占 → 桌面/设置/下拉菜单全部打不开。含反汇编取证（框架 `stat → remove → bind`，路径硬编码）、恢复步骤、为什么"占住这条路径"从根上不可行 |
+| [`rk3562-app/firmware-js-reference.md`](rk3562-app/firmware-js-reference.md) | 应用 | 原厂 JavaScript 接口、后台服务、原生模块、组件样式及已知限制 |
 | [`rk3562-app/quick-reference.md`](rk3562-app/quick-reference.md) | 速查 | 上一份的一页版：命令 + 症状对照表 |
 
 ## 四个层的分工
