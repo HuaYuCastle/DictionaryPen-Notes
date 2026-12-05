@@ -3,6 +3,15 @@
 设备：**Y02**（`rockchip,rk3562-y02-v10`）/ Cortex-A53 aarch64 / glibc 2.36（Buildroot）/ 内核 5.10.160 / Falcon 4.9.9 / 936×280。
 设备相关结论注明真机、离线或上游文档依据。换机型或固件请重新核对指纹。
 
+## 其他机型（独立实测记录）
+
+| 文档 | 适用范围 |
+|---|---|
+| [`x3s/README.md`](x3s/README.md) | X3s 国行标准版：独立设备探测、SDK 与内核/权限复盘 |
+| [`s7p/README.md`](s7p/README.md) | S7P 国行 Plus，SKU `OVERHEAD_Y08_SKU_CHN_PLUS` / 固件 4.23.0：ARMHF ABI、构建经验与未完成验收边界 |
+
+以上入口各自限定 SKU、固件和验证级别；不能套用本页下面的 Y02 结论。
+
 ## 文档
 
 | 文档 | 分层 | 讲什么 |

@@ -22,6 +22,7 @@
 | [`ptrfufu/a6p`](ptrfufu/a6p) | 有道 A6P（RV1106G，ARMv7 + uClibc）机型差异与维护指南 |
 | [`chezixiang/`](chezixiang) | 有道 Y02（RK3562，aarch64 + glibc 2.36）：设备能力探测方法、内核模块 inline hook、Falcon 小程序实战 |
 | [`chezixiang/x3s`](chezixiang/x3s/) | 有道 X3s 国行标准版（RK3566，aarch64 + glibc 2.29）：SKU、硬件与运行时探测、SDK、内核 ABI/崩溃复盘、PM 实测和生产覆盖边界 |
+| [`chezixiang/s7p`](chezixiang/s7p/) | 有道 S7P 国行 Plus（SKU `OVERHEAD_Y08_SKU_CHN_PLUS`，固件 4.23.0）：ARMHF/glibc 2.33 真机取证、Thumb-2 PREEMPT 内核边界、静态构建和未完成验收 |
 | [`wanfeng74/全平台`](wanfeng74/全平台) | 跨机型（Y18/CV1813、Y02-1/RK3562、CoCo-1826、x6pro）全链路开发经验总结：机型代际差异、构建打包、UI/CSS 边界、屏幕适配、渲染性能、原生扩展与多平台发布、排障总表 |
 
 ## 写笔记的口径
@@ -56,3 +57,4 @@ PR 里请说明：机型、固件版本、哪些结论真机验证过、哪些�
 | Y02 | RK3562 | aarch64 / **glibc 2.36** | 936×280（direction 270） | 有 AES/SHA 硬件指令；`CONFIG_MODVERSIONS` 未开（自编模块门槛低）；`/userdata` 仅 256 MB |
 | Y18 | CV1813（CV18xx） | ARMv7 / **glibc 2.33**（GLIBCXX ≤ 3.4.28） | 280×936 面板 → 逻辑 936×280 | **纯 fbdev，无 DRM**（`capture`/`captureFB` 可用）；264 MB + swap 511 MB；adb shell 需 push `/tmp/.ck_*` 解锁且**重启失效**；A/B 切槽会静默清空应用目录 |
 | X3s 国行标准版 | RK3566 | aarch64 / **glibc 2.29** | 480×800 面板，逻辑 800×254（direction 270） | SKU `OVERHEAD_X3S_SKU_CHN_STD`，固件 3.4.5，QuickJS 2020-07-05，设备另有 32 位兼容库 |
+| S7P 国行 Plus | 设备树标识 `Cv1826` / `cv181x` | ARMv7 hard-float / **glibc 2.33** | 本轮未测 | SKU `OVERHEAD_Y08_SKU_CHN_PLUS`，固件 4.23.0；内核 5.10.4、Thumb-2 + PREEMPT；只读取证和离线构建，不代表候选已真机运行 |
